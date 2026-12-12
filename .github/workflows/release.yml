@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: write        # required to create the release and upload assets
+  id-token: write        # Sigstore signing certificate
+  attestations: write
 
 jobs:
   release:
@@ -40,6 +42,11 @@ jobs:
 
       - name: Package jars
         run: ./scripts/package.sh
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: build-out/*.jar
 
       - name: Assemble release notes
         run: |

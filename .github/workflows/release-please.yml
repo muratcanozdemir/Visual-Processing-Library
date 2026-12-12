@@ -65,6 +65,10 @@ jobs:
     needs: [release-please, dist]
     if: always() && needs.dist.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write # Sigstore signing certificate
+      attestations: write
     env:
       TAG: ${{ github.event.inputs.tag || needs.release-please.outputs.tag_name }}
       GH_TOKEN: ${{ github.token }}
@@ -91,6 +95,13 @@ jobs:
           pattern: vpt-*
           merge-multiple: true
           path: python/dist
+
+      - name: Attest build provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            python/dist/*.whl
+            python/dist/*.tar.gz
 
       - name: Checksums
         run: ( cd dist && ls -l && sha256sum ./* > SHA256SUMS )
